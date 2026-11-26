@@ -11,7 +11,7 @@ type Event struct {
 	Method     string
 	Protocol   string
 	Path       string
-	StatusCode int
+	StatusCode string
 	Bytes      int64
 	LineNumber int
 }
