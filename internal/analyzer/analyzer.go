@@ -30,9 +30,9 @@ type ParseIssue struct {
 type Analyzer struct {
 	cfg           Config
 	ipCounts      map[string]uint64
-	statusCounts  map[string]uint64
+	statusCounts  map[int]uint64
 	pathCounts    map[string]uint64
-	bucketCounts  map[string]uint64
+	bucketCounts  map[int64]uint64
 	totalLines    uint64
 	includedLines uint64
 	filteredLines uint64
@@ -45,9 +45,9 @@ type Analyzer struct {
 // Snapshot Analyzer的可输出快照
 type Snapshot struct {
 	IPCounts      map[string]uint64
-	StatusCounts  map[string]uint64
+	StatusCounts  map[int]uint64
 	PathCounts    map[string]uint64
-	BucketCounts  map[string]uint64
+	BucketCounts  map[int64]uint64
 	TotalLines    uint64
 	ParsedLines   uint64
 	IncludedLines uint64
@@ -60,7 +60,7 @@ type Snapshot struct {
 	TimeZone      string
 	SourceFormat  string
 	GenerateAt    time.Time
-	ErrorSample   []ParseIssue
+	ErrorSamples  []ParseIssue
 }
 
 // New 创建分析器并校验时间桶和过滤窗口
@@ -80,9 +80,9 @@ func New(cfg Config) (*Analyzer, error) {
 	return &Analyzer{
 		cfg:          cfg,
 		ipCounts:     make(map[string]uint64),
-		statusCounts: make(map[string]uint64),
+		statusCounts: make(map[int]uint64),
 		pathCounts:   make(map[string]uint64),
-		bucketCounts: make(map[string]uint64),
+		bucketCounts: make(map[int]uint64),
 	}, nil
 }
 func (a *Analyzer) AddEvent(ev event.Event) {
@@ -139,7 +139,7 @@ func (a *Analyzer) Snapshot() Snapshot {
 		TimeZone:      a.cfg.TimeZone.String(),
 		SourceFormat:  a.cfg.SourceFormat,
 		GenerateAt:    time.Now().In(a.cfg.TimeZone),
-		ErrorSample:   append([]ParseIssue(nil), a.errorSample...),
+		ErrorSamples:  append([]ParseIssue(nil), a.errorSample...),
 	}
 }
 func ValidateBucket(bucket time.Duration) error {
