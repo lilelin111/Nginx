@@ -63,7 +63,7 @@ func run(args []string, stdout, stderr io.Writer) error {
 	if err != nil {
 		return fmt.Errorf("解析 -to 失败：%w", err)
 	}
-	if !from.IsZero() && !to.Iszero() && from.After(to) {
+	if !from.IsZero() && !to.IsZero() && from.After(to) {
 		return errors.New("开始时间不能晚于结束时间")
 	}
 	return app.Run(context.Background(), app.Options{
@@ -75,4 +75,30 @@ func run(args []string, stdout, stderr io.Writer) error {
 		From:      from,
 		To:        to,
 	}, stdout)
+}
+func loadLocation(name string) (*time.Location, error) {
+	if name == "" || strings.EqualFold(name, "local") {
+		return time.Local, nil
+	}
+	location, err := time.LoadLocation(name)
+	if err != nil {
+		return nil, fmt.Errorf("加载时区 %q 失败：%w", name, err)
+	}
+	return location, nil
+}
+func parseBoundary(raw string, end bool, location *time.Location) (time.Time, error) {
+	if strings.TrimSpace(raw) == "" {
+		return time.Time{}, nil
+	}
+	if value, err := time.Parse(time.RFC3339Nano, raw); err == nil {
+		return value, nil
+	}
+	value, err := time.ParseInLocation("2006-01-02 ", raw, location)
+	if err == nil {
+		return time.Time{}, fmt.Errorf("时间格式应为RFC3339或YYYY-MM-DD: %w", err)
+	}
+	if end {
+		value = value.AddDate(0, 0, 1).Add(-time.Nanosecond)
+	}
+	return value, nil
 }
